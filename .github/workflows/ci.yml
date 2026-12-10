@@ -1,0 +1,18 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    uses: yashpatilofficial/acme-gha-workflows/.github/workflows/terraform-static.yml@v1
+    with:
+      working-directories: '["modules/vpc","modules/eks","modules/rds-postgres","modules/kafka","modules/ecr","modules/github-oidc-role","modules/app-service","examples/complete"]'
+
+  floci-integration:
+    needs: static
+    uses: yashpatilofficial/acme-gha-workflows/.github/workflows/floci-integration.yml@v1
