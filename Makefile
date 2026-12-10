@@ -16,7 +16,7 @@ validate:
 
 lint:
 	@for m in modules/*; do echo "== $$m"; (cd $$m && tflint --config $(CURDIR)/.tflint.hcl) || exit 1; done
-	checkov -d . --framework terraform --quiet --compact --config-file .checkov.yml
+	docker run --rm -v "$(CURDIR)":/tf -w /tf bridgecrew/checkov:3.4.14 -d . --framework terraform --quiet --compact --config-file .checkov.yml
 
 docs:
 	@for m in modules/*; do terraform-docs markdown table --output-file README.md --output-mode inject $$m >/dev/null; done
