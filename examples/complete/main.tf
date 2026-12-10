@@ -63,6 +63,10 @@ provider "kafka" {
 data "aws_caller_identity" "current" {}
 
 data "aws_iam_policy_document" "kms" {
+  # In a key policy "*" refers to this key only, and root delegates to IAM: standard AWS default policy.
+  #checkov:skip=CKV_AWS_111:key policy resource "*" is the key itself
+  #checkov:skip=CKV_AWS_356:key policy resource "*" is the key itself
+  #checkov:skip=CKV_AWS_109:key policy resource "*" is the key itself
   statement {
     sid       = "AccountAdmin"
     actions   = ["kms:*"]
