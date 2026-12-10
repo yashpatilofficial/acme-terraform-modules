@@ -60,10 +60,29 @@ provider "kafka" {
   skip_tls_verify   = false
 }
 
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "kms" {
+  # In a key policy "*" refers to this key only, and root delegates to IAM: standard AWS default policy.
+  #checkov:skip=CKV_AWS_111:key policy resource "*" is the key itself
+  #checkov:skip=CKV_AWS_356:key policy resource "*" is the key itself
+  #checkov:skip=CKV_AWS_109:key policy resource "*" is the key itself
+  statement {
+    sid       = "AccountAdmin"
+    actions   = ["kms:*"]
+    resources = ["*"]
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+}
+
 resource "aws_kms_key" "this" {
   description             = "${local.name} data key"
   deletion_window_in_days = 7
   enable_key_rotation     = true
+  policy                  = data.aws_iam_policy_document.kms.json
 }
 
 module "vpc" {
