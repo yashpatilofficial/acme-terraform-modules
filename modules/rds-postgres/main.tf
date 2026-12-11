@@ -16,7 +16,7 @@ resource "aws_secretsmanager_secret_version" "master" {
   secret_string = jsonencode({
     username = var.master_username
     password = random_password.master.result
-    host     = aws_db_instance.this.address
+    host     = coalesce(var.secret_host, aws_db_instance.this.address)
     port     = aws_db_instance.this.port
   })
 }

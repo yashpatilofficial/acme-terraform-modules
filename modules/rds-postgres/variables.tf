@@ -71,3 +71,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "secret_host" {
+  description = "Host written to the master secret. Null uses the instance address; set it where that address is not stable (emulators)."
+  type        = string
+  default     = null
+}
